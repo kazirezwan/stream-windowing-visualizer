@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stream windowing visualizer — event time, watermarks, late data</title>
+<meta name="description" content="Interactive simulation of event-time windows, watermarks, allowed lateness and late data in stream processing.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%232f6fde%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<style>
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 18px}
+.controls label{font-size:13px;color:var(--muted);display:block}.controls input[type=range]{width:100%}
+.controls output{color:var(--ink);font-weight:600}
+.dot-on{fill:var(--s1)}.dot-late{fill:var(--s4)}.dot-drop{fill:var(--bad)}
+#plot svg{width:100%;height:auto;display:block}
+.k{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 4px 0 12px;vertical-align:middle}
+</style>
+</head>
+<body>
+<header>
+  <h1>Stream windowing visualizer</h1>
+  <p>Events are created at <b>event time</b> but reach the processor later, out of order. Tune the watermark and lateness and watch completeness, latency and dropped data trade off.</p>
+</header>
+<main>
+  <div class="card">
+    <div class="controls" id="controls"></div>
+  </div>
+  <div class="grid" id="kpis"></div>
+  <div class="card">
+    <h2>Event time vs arrival time</h2>
+    <p class="small muted">Each dot is an event (x = when it happened, y = when it arrived). The dashed line is the watermark: the processor's estimate that "all events before this time have arrived". Bands on top are windows.
+    <span class="k" style="background:var(--s1)"></span>on time <span class="k" style="background:var(--s4)"></span>late but accepted <span class="k" style="background:var(--bad)"></span>dropped</p>
+    <div id="plot"></div>
+  </div>
+  <div class="card">
+    <h2>Window results</h2>
+    <p class="small muted">First emission = what a dashboard would show when the window first fires. Final = after late updates. Truth = batch result over all data.</p>
+    <div style="max-height:420px;overflow:auto"><table id="table"></table></div>
+  </div>
+  <div class="card small">
+    <h2>How it works</h2>
+    <p>The engine (<code>src/engine.js</code>, unit-tested with <code>node --test</code>) processes events in arrival order. The watermark is <i>max event time seen − out-of-orderness bound</i>. A window fires when the watermark passes its end; events for an already-fired window are accepted as <b>late updates</b> while the watermark is within the allowed lateness, and dropped after that. The "processing-time error" KPI shows how far off you would be if you bucketed by arrival time instead of event time.</p>
+  </div>
+</main>
+<footer>MIT · <a href="https://github.com/kazirezwan/stream-windowing-visualizer">source on GitHub</a></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
